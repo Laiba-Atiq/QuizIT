@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bitcount+Ink:wght@100..900&family=Bungee&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizIT</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <svg width="0" height="0" style="position:absolute">
+        <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%"   stop-color="#667eea"/>
+                <stop offset="100%" stop-color="#a78bfa"/>
+            </linearGradient>
+        </defs>
+    </svg>
+    <video id="bg-video" autoplay muted loop playsinline>
+    <source src="resources/bg-video.mp4" type="video/mp4">
+    </video>
+    <div id="bg" class="screen-1"></div>
+    <div class="landing">
+        <h1 class="Title">QuizIT</h1>
+        <p class="description">Explore a topic, Discover how much you know</p>
+        <input type="text" placeholder="Enter the topic you want to study today" class="topic">
+    </div>
+
+    <header class="quiz-header">
+        <h1 class="quiz-title">QuizIT</h1>
+        <p class="selected-topic"></p>    
+        <div class="icons">
+            <button id="study-btn" class="study-btn">
+                <img src="resources/study-icon.png">
+                <p class="study">Study</p>
+                <p class="study-description">Learn and explore</p>
+            </button>
+            <button id="quiz-btn" class="quiz-btn">
+                <img src="resources/quiz-icon.png">
+                <p class="quiz">Quiz</p>
+                <p class="quiz-description">Test your knowledge</p>
+            </button>
+        </div>
+    </header>
+    <div class="study-screen">
+        <button class="go-back">Back</button>
+        <p class="study-topic"></p> 
+        <div class="cards-ai">
+            <div class="flashcards">
+                <div class="flashcard-card">
+                    <p id="card-text"></p>
+                </div>
+                <button class="next-button">Next</button>
+                <button class="back-button">Prev</button>
+            </div>
+            <div class="chatBox">
+                <input class="search-bar" type="text" placeholder="Ask anything about the topic...">
+                <div class="chat-messages" id="chat-messages"></div>
+                <img class="send-icon" src="resources/send-icon.png">
+                <img class="ai-icon" src="resources/ai-icon.png">
+                <p class="ask-ai"> Ask AI</p>
+            </div>
+        </div>  
+    </div>
+    <div class="exit">
+        <button class="take-quiz">Take Quiz</button>
+        <button class="home">Home</button>
+    </div>
+    <div class="results-screen">
+        <div class="results-card">
+            <h2 class="results-title">Quiz Complete!</h2>
+            <div class="results-ring-wrap">
+                <svg class="results-svg" viewBox="0 0 120 120">
+                    <circle class="results-bg" cx="60" cy="60" r="50"/>
+                    <circle class="results-fill" cx="60" cy="60" r="50" id="results-ring"/>
+                </svg>
+                <div class="results-inner">
+                    <span class="results-score-num" id="results-score-num">0</span>
+                    <span class="results-score-label">Score</span>
+                </div>
+            </div>
+            <div class="results-stats">
+                <div class="results-stat">
+                    <span class="results-stat-label">Correct</span>
+                    <span class="results-stat-val green" id="res-correct">0</span>
+                </div>
+                <div class="results-stat">
+                    <span class="results-stat-label">Wrong</span>
+                    <span class="results-stat-val red" id="res-wrong">0</span>
+                </div>
+                <div class="results-stat">
+                    <span class="results-stat-label">Accuracy</span>
+                    <span class="results-stat-val" id="res-accuracy">0%</span>
+                </div>
+                <div class="results-stat">
+                    <span class="results-stat-label">Time Used</span>
+                    <span class="results-stat-val" id="res-time">0:00</span>
+                </div>
+            </div>
+            <p class="results-message" id="results-message"></p>
+            <button class="results-retry-btn" id="results-retry-btn">Try Again</button>
+        </div>
+    </div>
+    <div class="quiz-screen">
+        <div class="questions">
+            <button class="next-question-button">Next</button>
+            <button class="back-question-button">Back</button>
+            <button class="submit-quiz-btn" id="submit-quiz-btn">Submit</button>
+            <div class="question-text"></div>
+        </div>
+        <div class="evaluations">
+
+            <!-- Question tracker ring -->
+            <div class="tracker-wrap">
+                <svg class="tracker-svg" viewBox="0 0 120 120">
+                    <circle class="tracker-bg"  cx="60" cy="60" r="50"/>
+                    <circle class="tracker-fill" cx="60" cy="60" r="50" id="tracker-ring"/>
+                </svg>
+                <div class="tracker-inner">
+                    <span class="tracker-num" id="tracker-num">1</span>
+                    <span class="tracker-denom" id="tracker-denom">/ 10</span>
+                    <span class="tracker-label">Question</span>
+                </div>
+            </div>
+
+            <!-- Timer -->
+            <div class="timer-row">
+                <img src="resources/icons8-time-left-48.png" class="stat-icon">
+                <div class="timer-text">
+                    <span class="timer-label">Time Left</span>
+                    <span class="timer-value" id="timer-display">5:00</span>
+                </div>
+                <div class="timer-bar-wrap">
+                    <div class="timer-bar" id="timer-bar"></div>
+                </div>
+            </div>
+
+            <div class="eval-stats">
+                <div class="eval-stat-row">
+                    <div class="stat-left">
+                        <img src="resources/icons8-score-40.png" class="stat-icon">
+                        <span class="stat-label">Score</span>
+                    </div>
+                    <span class="stat-value" id="stat-score">0</span>
+                </div>
+                <div class="eval-stat-row">
+                    <div class="stat-left">
+                        <img src="resources/icons8-accuracy-100.png" class="stat-icon">
+                        <span class="stat-label">Accuracy</span>
+                    </div>
+                    <span class="stat-value" id="stat-accuracy">0%</span>
+                </div>
+                <div class="eval-stat-row correct-row">
+                    <div class="stat-left">
+                        <span class="dot dot-green"></span>
+                        <span class="stat-label">Correct</span>
+                    </div>
+                    <span class="stat-value green" id="stat-correct">0</span>
+                </div>
+                <div class="eval-stat-row wrong-row">
+                    <div class="stat-left">
+                        <span class="dot dot-red"></span>
+                        <span class="stat-label">Wrong</span>
+                    </div>
+                    <span class="stat-value red" id="stat-wrong">0</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
