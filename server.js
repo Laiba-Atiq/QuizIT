@@ -93,7 +93,7 @@ async function callGroq(payload) {
     return data;
 }
 
-function extractJsonArray(text) {
+function extractJson(text) {
     const raw = String(text || "")
         .trim()
         .replace(/^```json\s*/i, "")
@@ -101,14 +101,61 @@ function extractJsonArray(text) {
         .replace(/\s*```$/i, "")
         .trim();
 
-    const start = raw.indexOf("[");
-    const end = raw.lastIndexOf("]");
+    const objectStart = raw.indexOf("{");
+    const objectEnd = raw.lastIndexOf("}");
+    const arrayStart = raw.indexOf("[");
+    const arrayEnd = raw.lastIndexOf("]");
 
-    if (start === -1 || end === -1) {
-        throw new Error("No JSON array found in model response.");
+    if (objectStart !== -1 && objectEnd !== -1 && (arrayStart === -1 || objectStart < arrayStart)) {
+        return JSON.parse(raw.substring(objectStart, objectEnd + 1));
     }
 
-    return JSON.parse(raw.substring(start, end + 1));
+    if (arrayStart !== -1 && arrayEnd !== -1) {
+        return JSON.parse(raw.substring(arrayStart, arrayEnd + 1));
+    }
+
+    throw new Error("No JSON found in model response.");
+}
+
+function pickJsonArray(parsed, key) {
+    const value = Array.isArray(parsed) ? parsed : parsed?.[key];
+    if (!Array.isArray(value)) {
+        throw new Error(`Model response did not include a valid ${key} array.`);
+    }
+
+    return value;
+}
+
+async function callGroqForJson(payload, key) {
+    const jsonPayload = {
+        ...payload,
+        response_format: { type: "json_object" }
+    };
+
+    let data = await callGroq(jsonPayload);
+    const content = data.choices?.[0]?.message?.content || "";
+
+    try {
+        return pickJsonArray(extractJson(content), key);
+    } catch (parseErr) {
+        data = await callGroq({
+            model: payload.model,
+            temperature: 0,
+            response_format: { type: "json_object" },
+            messages: [
+                {
+                    role: "system",
+                    content: `Return only valid JSON in this exact shape: {"${key}":[...]}. Do not include markdown.`
+                },
+                {
+                    role: "user",
+                    content: `Fix this invalid JSON content and preserve the same data:\n${content}`
+                }
+            ]
+        });
+
+        return pickJsonArray(extractJson(data.choices?.[0]?.message?.content), key);
+    }
 }
 
 async function handleChat(req, res) {
@@ -140,54 +187,24 @@ async function handleCards(req, res) {
         return sendJson(res, 400, { error: "Topic is required." });
     }
 
-    const data = await callGroq({
+    const cards = await callGroqForJson({
         model: "llama-3.3-70b-versatile",
-        temperature: 0.3,
+        temperature: 0.2,
         messages: [
             {
                 role: "system",
                 content: `
 You are a flashcard generator.
-
-Return ONLY a valid JSON array.
-
-Rules:
-- No markdown
-- No code blocks
-- No backticks
-- No explanations outside JSON
-- No text before or after JSON
-- Generate exactly 10 cards
-
-Format:
-[
-  {
-    "title": "Card Title",
-    "explanation": "3-4 sentence explanation",
-    "bullets": [
-      "Point 1",
-      "Point 2",
-      "Point 3"
-    ]
-  }
-]
+Return only valid JSON in this exact shape: {"cards":[{"title":"","explanation":"","bullets":[""]}]}.
+Generate exactly 10 cards. Use double quotes only. No markdown.
 `
             },
             {
                 role: "user",
-                content: `
-Generate 10 study flashcards about "${topic}".
-
-Each flashcard must contain:
-- title
-- explanation (3-4 sentences)
-- 5-7 bullet points
-`
+                content: `Generate 10 study flashcards about "${topic}". Each card must include a title, a 3-4 sentence explanation, and 5-7 bullet points.`
             }
         ]
-    });
-
-    const cards = extractJsonArray(data.choices?.[0]?.message?.content);
+    }, "cards");
     return sendJson(res, 200, { cards });
 }
 
@@ -198,16 +215,16 @@ async function handleQuestions(req, res) {
         return sendJson(res, 400, { error: "Topic is required." });
     }
 
-    const data = await callGroq({
+    const questions = await callGroqForJson({
         model: "llama-3.3-70b-versatile",
-        temperature: 0.3,
+        temperature: 0.2,
         messages: [
             {
                 role: "system",
                 content: `
 You are a quiz questions generator.
 
-Return ONLY a valid JSON array.
+Return ONLY a valid JSON object.
 
 Rules:
 - No markdown
@@ -215,21 +232,12 @@ Rules:
 - No backticks
 - No explanations outside JSON
 - No text before or after JSON
-- Generate exactly 10 cards
+- Generate exactly 10 questions
+- Every string must use double quotes
+- Do not include unescaped quotation marks inside strings
 
 Format:
-[
-  {
-    "statement": "quiz question statement",
-    "options": [
-      "option 1",
-      "option 2",
-      "option 3"
-    ],
-    "correctAns": "correct answer from the options",
-    "explanation": "explanation of correct answer"
-  }
-]
+{"questions":[{"statement":"quiz question statement","options":["option 1","option 2","option 3","option 4"],"correctAns":"correct answer from the options","explanation":"explanation of correct answer"}]}
 `
             },
             {
@@ -245,9 +253,7 @@ Each card must contain:
 `
             }
         ]
-    });
-
-    const questions = extractJsonArray(data.choices?.[0]?.message?.content);
+    }, "questions");
     return sendJson(res, 200, { questions });
 }
 

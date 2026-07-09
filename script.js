@@ -28,11 +28,15 @@ quizButton.addEventListener('click', () =>{
     document.body.classList.add('quiz');
 })
 
-const DAILY_QUIZ_LIMIT = 5;
+const DAILY_QUIZ_LIMIT = 10;
 const QUIZ_LIMIT_KEY = 'quizit-daily-quiz-usage';
 const searchBar = document.querySelector('.search-bar');
 const sendBtn = document.querySelector('.send-icon');
 const chatMessages = document.getElementById('chat-messages');
+const studyScreen = document.querySelector('.study-screen');
+const askAiToggle = document.querySelector('.ask-ai-toggle');
+const cardsAi = document.querySelector('.cards-ai');
+const panelResizer = document.querySelector('.panel-resizer');
 
 function getTodayKey() {
     return new Date().toISOString().slice(0, 10);
@@ -69,6 +73,34 @@ function recordQuizStart() {
 function showQuizLimitMessage() {
     questionText.textContent = `Daily quiz limit reached. You can generate ${DAILY_QUIZ_LIMIT} quizzes per day.`;
 }
+
+askAiToggle.addEventListener('click', () => {
+    studyScreen.classList.toggle('ai-open');
+    askAiToggle.textContent = studyScreen.classList.contains('ai-open') ? 'Hide AI' : 'Ask AI';
+});
+
+panelResizer.addEventListener('mousedown', (event) => {
+    event.preventDefault();
+    studyScreen.classList.add('resizing');
+
+    const onMove = (moveEvent) => {
+        const rect = cardsAi.getBoundingClientRect();
+        const handleWidth = panelResizer.offsetWidth || 30;
+        const minPanel = 240;
+        const maxCardsWidth = rect.width - handleWidth - minPanel;
+        const nextWidth = Math.min(Math.max(moveEvent.clientX - rect.left, minPanel), maxCardsWidth);
+        studyScreen.style.setProperty('--cards-width', `${nextWidth}px`);
+    };
+
+    const onUp = () => {
+        studyScreen.classList.remove('resizing');
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+    };
+
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+});
 
 function formatMarkdown(text) {
     return text
