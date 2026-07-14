@@ -228,7 +228,12 @@ body.started .icons{
     padding: 120px 30px 20px 20px;
     pointer-events: none;
 }
-body.started.quiz .quiz-screen,
+body.started.quiz .quiz-screen{
+    display: flex;
+    gap: 30px;
+    height: 100%;
+    align-items: stretch;
+}
 .study-screen .cards-ai{
     display: flex;
     gap: 30px;
@@ -1090,7 +1095,11 @@ body.show-results .quiz-screen {
         padding: 92px 16px 16px;
     }
 
-    body.started.quiz .quiz-screen,
+    body.started.quiz .quiz-screen {
+        gap: 16px;
+        height: 100%;
+    }
+
     .study-screen .cards-ai {
         gap: 16px;
         height: calc(100dvh - 108px);
