@@ -641,10 +641,11 @@ body.started.exitt .quiz-header{
     flex-direction: column;
     overflow-y: auto;
     top: 5%;
-    bottom: 12%;
+    bottom: 68px;
     right: 5%;
     left: 5%;
     gap: 20px;
+    padding-bottom: 10px;
 }
 .quiz-screen .questions .question-text p,
 .quiz-screen .questions .question-text ul{
@@ -1226,7 +1227,7 @@ body.show-results .quiz-screen {
     }
 }
 
-@media (max-height: 650px) and (min-width: 701px) {
+@media (max-height: 480px) and (min-width: 701px) {
     .landing .Title {
         margin-top: 72px;
     }
