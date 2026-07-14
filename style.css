@@ -15,6 +15,7 @@ body {
 * {
     margin: 0;
     padding: 0;
+    box-sizing: border-box;
 }
 
 #bg-video {
@@ -1035,4 +1036,220 @@ body.show-results .results-screen {
 body.show-results .quiz-screen {
     opacity: 0 !important;
     pointer-events: none;
+}
+
+/* Responsive layout ------------------------------------------------------- */
+@media (max-width: 850px) {
+    .landing .Title {
+        margin-top: clamp(72px, 16vh, 140px);
+        font-size: clamp(42px, 10vw, 70px);
+    }
+
+    .landing .description {
+        width: min(350px, 88%);
+        font-size: clamp(16px, 3.8vw, 20px);
+    }
+
+    .landing .topic {
+        margin-top: clamp(32px, 7vh, 60px);
+        font-size: 16px;
+    }
+
+    .quiz-header .quiz-title {
+        top: 12vh;
+        font-size: clamp(42px, 10vw, 70px);
+    }
+
+    .study-screen .study-topic,
+    .quiz-header .selected-topic {
+        width: min(90%, 680px);
+        font-size: clamp(28px, 7vw, 52px);
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+
+    .icons {
+        gap: clamp(14px, 5vw, 40px);
+    }
+
+    .study-btn,
+    .quiz-btn {
+        width: clamp(135px, 28vw, 180px);
+        height: clamp(205px, 38vw, 250px);
+        padding: 18px 0;
+    }
+
+    .study-btn img,
+    .quiz-btn img {
+        height: clamp(100px, 19vw, 130px);
+    }
+
+    .quiz-screen,
+    .study-screen {
+        padding: 92px 16px 16px;
+    }
+
+    body.started.quiz .quiz-screen,
+    .study-screen .cards-ai {
+        gap: 16px;
+        height: calc(100dvh - 108px);
+    }
+
+    .study-screen .cards-ai .flashcards,
+    .study-screen .cards-ai .chatBox {
+        min-width: 0;
+    }
+
+    .flashcard-card {
+        width: 90%;
+        padding: 22px;
+    }
+
+    .results-card {
+        width: min(92vw, 440px);
+        min-width: 0;
+        padding: 28px 22px;
+        gap: 18px;
+    }
+}
+
+@media (max-width: 700px) {
+    html,
+    body {
+        overflow: hidden;
+    }
+
+    body.started.quiz .quiz-screen,
+    .study-screen .cards-ai {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    body.started.quiz .quiz-screen .questions {
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    body.started.quiz .quiz-screen .evaluations {
+        flex: 0 0 auto;
+        max-height: 36%;
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .tracker-wrap {
+        width: 96px;
+        height: 96px;
+    }
+
+    .tracker-num {
+        font-size: 26px;
+    }
+
+    .eval-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .eval-stat-row {
+        padding: 8px;
+    }
+
+    .study-screen.ai-open .cards-ai .flashcards,
+    .study-screen.ai-open .cards-ai .chatBox {
+        flex: 1 1 0;
+        min-height: 0;
+    }
+
+    .study-screen.ai-open .cards-ai .chatBox {
+        min-height: 190px;
+    }
+
+    .study-screen.ai-open .cards-ai .panel-resizer {
+        display: none;
+    }
+
+    .question-options {
+        padding-right: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .icons {
+        top: 46%;
+        gap: 10px;
+    }
+
+    .study-btn,
+    .quiz-btn {
+        width: min(43vw, 160px);
+        height: 195px;
+        border-radius: 18px;
+    }
+
+    .study-btn img,
+    .quiz-btn img {
+        height: 92px;
+    }
+
+    .study-description,
+    .quiz-description {
+        font-size: 12px;
+    }
+
+    .quiz-screen .questions .question-text {
+        gap: 14px;
+    }
+
+    .quiz-screen .questions .question-text .question-statement {
+        font-size: 17px;
+    }
+
+    .option {
+        padding: 10px 12px;
+        gap: 9px;
+    }
+
+    .card-title {
+        font-size: 19px;
+    }
+
+    .card-explanation,
+    .card-bullets li {
+        font-size: 14px;
+    }
+
+    .results-ring-wrap {
+        width: 130px;
+        height: 130px;
+    }
+}
+
+@media (max-height: 650px) and (min-width: 701px) {
+    .landing .Title {
+        margin-top: 72px;
+    }
+
+    .landing .topic {
+        margin-top: 28px;
+    }
+
+    .quiz-header .quiz-title {
+        top: 8%;
+    }
+
+    body.started .quiz-header .selected-topic {
+        top: 28%;
+    }
+
+    .study-btn,
+    .quiz-btn {
+        height: 210px;
+    }
+
+    .study-btn img,
+    .quiz-btn img {
+        height: 105px;
+    }
 }
